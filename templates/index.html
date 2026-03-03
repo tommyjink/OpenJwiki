@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Jwiki</title>
+    <!-- MathJax 配置 -->
+    <script type="text/javascript">
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$']],
+          displayMath: [['$$', '$$']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        }
+      };
+    </script>
+
+    <script type="text/javascript" async
+      src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.js">
+    </script>
+    <!-- 引入 Font Awesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --background: #ffffff;
+            --surface: #f8f9fa;
+            --error: #f72585;
+            --text: #2b2d42;
+            --text-secondary: #8d99ae;
+            --border: #e9ecef;
+            --border-radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --transition: all 0.2s ease-out;
+        }
+
+        [data-theme="dark"] {
+            --primary: #4895ef;
+            --primary-light: #4361ee;
+            --secondary: #3a0ca3;
+            --background: #121212;
+            --surface: #1e1e1e;
+            --text: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --border: #2b2d42;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+        
+        header {
+            background-color: var(--surface);
+            box-shadow: var(--shadow);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-form {
+            display: flex;
+            flex-grow: 1;
+            max-width: 600px;
+        }
+        
+        .search-input {
+            flex-grow: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+            background-color: var(--surface);
+            color: var(--text);
+        }
+        
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+        
+        .search-button {
+            padding: 0 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .main-content {
+            background-color: var(--surface);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin: 30px 0;
+            flex-grow: 1;
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 24px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .file-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        
+        .file-item {
+            background-color: var(--background);
+            border-radius: var(--border-radius);
+            padding: 16px;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+        
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: var(--primary-light);
+        }
+        
+        .file-link {
+            color: var(--text);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .file-link i {
+            color: var(--primary);
+        }
+        
+        .markdown-content {
+            line-height: 1.8;
+        }
+        
+        .markdown-content h1, 
+        .markdown-content h2, 
+        .markdown-content h3 {
+            color: var(--primary);
+            margin: 1.5em 0 0.8em;
+        }
+        
+        .markdown-content pre {
+            background-color: var(--background);
+            padding: 16px;
+            border-radius: var(--border-radius);
+            overflow-x: auto;
+            margin: 16px 0;
+            border: 1px solid var(--border);
+        }
+        
+        .markdown-content code {
+            font-family: 'Fira Code', monospace;
+            background-color: var(--background);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            border: 1px solid var(--border);
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 24px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 0;
+        }
+        
+        .back-link:hover {
+            color: var(--secondary);
+        }
+        
+        .search-results-title {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            font-size: 1rem;
+        }
+        
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: auto;
+        }
+
+        /* 主题切换按钮 */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .theme-icon {
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-form {
+                width: 100%;
+                max-width: none;
+            }
+            
+            .file-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>Jwiki</span>
+                </a>
+                <form action="/search" method="get" class="search-form">
+                    <input type="text" name="q" placeholder="搜索页面..." class="search-input" value="{{ request.args.get('q', '') }}">
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search"></i>
+                        <span class="search-text">搜索</span>
+                    </button>
+                </form>
+                <div class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon theme-icon"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main class="main-content">
+            <h1>{{ title }}</h1>
+            
+            {% if query %}
+                <p class="search-results-title">找到 {{ files|length }} 个匹配 "{{ query }}" 的结果</p>
+            {% endif %}
+            
+            {% if content %}
+                <div class="markdown-content">{{ content|safe }}</div>
+                <a href="/" class="back-link">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>返回首页</span>
+                </a>
+            {% else %}
+                <ul class="file-list">
+                    {% for file in files %}
+                        <li class="file-item">
+                            <a href="/{{ file }}" class="file-link">
+                                <i class="far fa-file-alt"></i>
+                                <span>{{ file }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                    {% for bot in chatbots %}
+                        <li class="file-item">
+                            <a href="/chatbot/{{ bot }}" class="file-link">
+                                <i class="fas fa-robot"></i>
+                                <span>{{ bot }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </main>
+    </div>
+    
+    <footer>
+        <p>© 2025 Jwiki - 使用 Markdown 构建的简易维基系统  </p>
+    </footer>
+    <script>
+        // 主题切换逻辑
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = themeToggle.querySelector('.theme-icon');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        // 应用保存的主题
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+    </script>
+
+</body>
+</html>

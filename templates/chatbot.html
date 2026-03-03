@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="zh" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Jwiki</title>
+    <script>
+    MathJax = {
+        tex: {
+            inlineMath: [['$', '$']],
+            displayMath: [['$$', '$$']],
+            processEscapes: true,
+            packages: {'[+]': ['base', 'ams', 'newcommand', 'configmacros']}
+        },
+        options: {
+            skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+            ignoreHtmlClass: 'tex2jax_ignore',
+            processHtmlClass: 'tex2jax_process'
+        },
+        loader: {load: ['[tex]/configmacros']}
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <!-- 引入 Font Awesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-light: #4895ef;
+            --secondary: #3f37c9;
+            --background: #ffffff;
+            --surface: #f8f9fa;
+            --error: #f72585;
+            --text: #2b2d42;
+            --text-secondary: #8d99ae;
+            --border: #e9ecef;
+            --border-radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --transition: all 0.2s ease-out;
+        }
+
+        [data-theme="dark"] {
+            --primary: #4895ef;
+            --primary-light: #4361ee;
+            --secondary: #3a0ca3;
+            --background: #121212;
+            --surface: #1e1e1e;
+            --text: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --border: #2b2d42;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: auto;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--background);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+        
+        header {
+            background-color: var(--surface);
+            box-shadow: var(--shadow);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .search-form {
+            display: flex;
+            flex-grow: 1;
+            max-width: 600px;
+        }
+        
+        .search-input {
+            flex-grow: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+            background-color: var(--surface);
+            color: var(--text);
+        }
+        
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+        
+        .search-button {
+            padding: 0 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .main-content {
+            background-color: var(--surface);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin: 30px 0;
+            flex-grow: 1;
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 24px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .chatbot-container {
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            min-height: 500px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            background-color: var(--background);
+        }
+        
+        .chatbot-messages {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .chatbot-message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+        
+        .chatbot-message.user {
+            background-color: var(--primary-light);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .chatbot-message.bot {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .chatbot-message.thinking {
+            align-self: flex-start;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+        /* 在您的对话框样式中添加 */
+        .chatbot-message ul,
+        .chatbot-message ol {
+        padding-left: 1.5em; /* 合理的缩进 */
+        margin: 0.5em 0;
+        list-style-position: outside; /* 确保标记在内容流外侧 */
+        }
+
+        .chatbot-message li {
+        margin-bottom: 0.3em;
+        padding-left: 0.3em;
+        text-indent: -0.5em; /* 悬挂缩进修正 */
+        }
+
+        /* 针对有序列表的特殊调整 */
+        .chatbot-message ol {
+        counter-reset: item;
+        }
+        .chatbot-message ol li {
+        display: block;
+        }
+        .chatbot-message ol li:before {
+        content: counters(item, ".") ". ";
+        counter-increment: item;
+        padding-right: 0.5em;
+        }
+        .chatbot-input-container {
+            display: flex;
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background-color: var(--surface);
+        }
+        
+        .chatbot-input {
+            flex-grow: 1;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .chatbot-input textarea {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            outline: none;
+            resize: none;
+            min-height: 50px;
+            max-height: 150px;
+            background-color: var(--background);
+            color: var(--text);
+            transition: var(--transition);
+        }
+        
+        .chatbot-input textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.2);
+        }
+        
+        .chatbot-send {
+            padding: 0 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .chatbot-send:hover {
+            background-color: var(--secondary);
+        }
+        
+        .chatbot-send:disabled {
+            background-color: var(--text-secondary);
+            cursor: not-allowed;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 24px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 8px 0;
+        }
+        
+        .back-link:hover {
+            color: var(--secondary);
+        }
+
+        /* 主题切换按钮 */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .theme-icon {
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--surface);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-form {
+                width: 100%;
+                max-width: none;
+            }
+            
+            .chatbot-container {
+                height: 60vh;
+            }
+            
+            .chatbot-message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>Jwiki</span>
+                </a>
+                <form action="/search" method="get" class="search-form">
+                    <input type="text" name="q" placeholder="搜索页面..." class="search-input" value="{{ request.args.get('q', '') }}">
+                    <button type="submit" class="search-button">
+                        <i class="fas fa-search"></i>
+                        <span class="search-text">搜索</span>
+                    </button>
+                </form>
+                <div class="theme-toggle" id="theme-toggle">
+                    <i class="fas fa-moon theme-icon"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <main class="main-content">
+            <h1>{{ title }}</h1>
+            <div class="chatbot-container">
+                <div class="chatbot-messages" id="chatbot-messages"></div>
+                <div class="chatbot-input-container">
+                    <div class="chatbot-input">
+                        <textarea id="user-input" placeholder="输入你的问题，Enter发送，Shift+Enter换行" 
+                                  onkeydown="if (event.key === 'Enter' && !event.shiftKey) { sendMessage('{{ bot_name }}'); event.preventDefault(); }"></textarea>
+                        <button class="chatbot-send" onclick="sendMessage('{{ bot_name }}')" id="send-button">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                <span>返回首页</span>
+            </a>
+        </main>
+    </div>
+    
+    <footer>
+        <p>© 2025 Jwiki - 使用 Markdown 构建的简易维基系统  </p>
+    </footer>
+
+    <script>
+        // 主题切换逻辑
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = themeToggle.querySelector('.theme-icon');
+        const currentTheme = localStorage.getItem('theme') || 'light';
+
+        // 应用保存的主题
+        document.documentElement.setAttribute('data-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+
+        function updateThemeIcon(theme) {
+            if (theme === 'dark') {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+            }
+        }
+
+        // 聊天功能
+        async function sendMessage(botName) {
+            const userInput = document.getElementById('user-input');
+            const sendButton = document.getElementById('send-button');
+            const messagesDiv = document.getElementById('chatbot-messages');
+            
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            const userMessage = document.createElement('div');
+            userMessage.classList.add('chatbot-message', 'user');
+            userMessage.textContent = message;
+            messagesDiv.appendChild(userMessage);
+
+            // 添加思考中状态
+            const thinkingMessage = document.createElement('div');
+            thinkingMessage.classList.add('chatbot-message', 'thinking');
+            thinkingMessage.textContent = '正在思考...';
+            messagesDiv.appendChild(thinkingMessage);
+
+            // 禁用输入和按钮
+            userInput.disabled = true;
+            sendButton.disabled = true;
+            userInput.value = '';
+            
+            // 滚动到底部
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+            try {
+                const eventSource = new EventSource(`/chatbot/${botName}/answer?question=${encodeURIComponent(message)}`);
+                let botMessage = document.createElement('div');
+                botMessage.classList.add('chatbot-message', 'bot');
+                messagesDiv.appendChild(botMessage);
+                
+                let answer = '';
+                
+                eventSource.onmessage = function(event) {
+                    if (event.data === '[DONE]') {
+                        userInput.disabled = false;
+                        sendButton.disabled = false;
+                        eventSource.close();
+                        messagesDiv.removeChild(thinkingMessage);
+                        MathJax.typeset(); // 重新渲染数学公式
+                    } else {
+                        let newmsg=event.data;
+                        newmsg=newmsg.replaceAll("<br>","\n");
+                        newmsg=newmsg.replaceAll("\\\\~","~");
+                        newmsg=newmsg.replaceAll("~","～");
+                        answer+=newmsg;
+                        botMessage.innerHTML = marked.parse(answer);
+                        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                    }
+                };
+
+                eventSource.onerror = function() {
+                    eventSource.close();
+                    messagesDiv.removeChild(thinkingMessage);
+                    const errorMessage = document.createElement('div');
+                    errorMessage.classList.add('chatbot-message', 'bot');
+                    errorMessage.textContent = '请求出错，请稍后再试。';
+                    messagesDiv.appendChild(errorMessage);
+                };
+            } catch (error) {
+                console.error('Error:', error);
+                messagesDiv.removeChild(thinkingMessage);
+                const errorMessage = document.createElement('div');
+                errorMessage.classList.add('chatbot-message', 'bot');
+                errorMessage.textContent = '请求出错，请稍后再试。';
+                messagesDiv.appendChild(errorMessage);
+            } finally {
+                userInput.focus();
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            }
+        }
+
+        // 初始化时聚焦输入框
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('user-input').focus();
+        });
+    </script>
+</body>
+</html>
