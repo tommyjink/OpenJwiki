@@ -1,9 +1,10 @@
 # OpenJwiki
-A opensource wiki system based on python Flask.
 
 ## ZH-CN中文
 
 一个开源wiki系统，基于python flask，支持异步访问，可以实现Markdown文档展示，角色AI智能体等等。
+
+- 可以在这里体验我们机房的版本：https://wiki.jink.xin
 
 > 为什么写这个项目？
 > 本来写给自己机房玩的，现在把他开源了。
